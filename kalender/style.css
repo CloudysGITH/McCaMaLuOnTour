@@ -14,6 +14,7 @@
     --de: #c4b5fd;
     --winter: #7dd3fc;
     --opa: #f5b942;
+    --carla: #ec4899;
     --font: 'Outfit', -apple-system, sans-serif;
     --mono: 'Space Grotesk', monospace;
 }
@@ -242,6 +243,16 @@ body.locked { overflow: hidden; }
 .trip-opa .trip-band { background: var(--opa); }
 .trip-spartan .trip-band { background: #f87171; }
 
+/* Carla: Praxisphasen (nur da kann sie Urlaub nehmen) */
+.carla-band {
+    display: block; height: 1.05rem; margin: 0 -0.4rem; padding: 0 0.4rem;
+    font-size: 0.68rem; font-weight: 700; line-height: 1.05rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    color: #fff; background: var(--carla);
+}
+.sw-carla { background: var(--carla); height: 0.4rem; }
+.lbl-c { color: #f9a8d4; font-weight: 600; }
+.srow.ok-c { border-color: rgba(236,72,153,0.6); background: rgba(236,72,153,0.1); }
+
 .lbls { display: flex; flex-direction: column; gap: 0.1rem; min-width: 0; }
 .lbl {
     font-size: 0.68rem; line-height: 1.2; color: var(--text-dim);
@@ -302,6 +313,9 @@ body.sheet-open .sheet { transform: translate(-50%, 0); }
     .emo { font-size: 0.72rem; text-align: left; letter-spacing: 0; word-break: break-all; }
     .lbls { display: none; }
     .trip-band { height: 0.35rem; margin: auto -0.2rem 0; padding: 0; font-size: 0; }
+    .carla-band { height: 0.35rem; margin: 0 -0.2rem; padding: 0; font-size: 0; }
+    .trip-band + .carla-band { margin-top: 1px; }
+    .cell:not(.trip) .carla-band { margin-top: auto; }
     .run-badge, .win-badge, .busy-badge { display: none; }
     .month-title { font-size: 1.3rem; }
     .win-list { grid-template-columns: 1fr; }

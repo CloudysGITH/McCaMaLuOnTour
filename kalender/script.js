@@ -133,6 +133,25 @@ const FAMILY = [
     ['2026-12-05', '2026-12-07', 'Claudia@Pickleball Masters Final Championship', '🏓']
 ];
 
+// Carla – DHBW Mannheim, BWL-Digital Business Management, Jahrgang 2026 (Phasenplanung Stand 30.01.2026)
+// Theorie = Vorlesungen an der DHBW (kein Urlaub). Praxis = beim Ausbildungsbetrieb, nur hier kann sie theoretisch Urlaub nehmen.
+const CARLA_THEORY = [
+    ['2026-10-01', '2026-12-23', '1. Semester'],
+    ['2027-04-05', '2027-06-25', '2. Semester'],
+    ['2027-10-04', '2027-12-23', '3. Semester'],
+    ['2028-04-03', '2028-06-23', '4. Semester'],
+    ['2028-10-04', '2028-12-22', '5. Semester'],
+    ['2029-01-08', '2029-03-29', '6. Semester']
+];
+const CARLA_PRAXIS = [
+    ['2026-12-24', '2027-04-04', 'Praxisphase 1'],
+    ['2027-06-26', '2027-10-03', 'Praxisphase 2'],
+    ['2027-12-24', '2028-04-02', 'Praxisphase 3'],
+    ['2028-06-24', '2028-10-03', 'Praxisphase 4'],
+    ['2028-12-23', '2029-01-07', 'Praxisphase 5 (nur über Weihnachten)'],
+    ['2029-03-30', '2029-09-30', 'Praxisphase 6 bis Studienende (Ende vermutet)', { t: 1 }]
+];
+
 // Fenster, die schon verplant sind: [von, bis, Grund]
 const BLOCKED = [
     ['2026-11-27', '2026-11-29', 'Starry nights (Sa) · Family visit WWFT + Luisa Football (So)']
@@ -217,6 +236,9 @@ const schoolInfoMap = expand(SCHOOL_INFO);
 const werkMap = expand(WERK);
 const deMap = expand(DE);
 const familyMap = expand(FAMILY);
+const carlaTheoryMap = {}, carlaPraxisMap = {};
+CARLA_THEORY.forEach(([from, to, label]) => { let d = from; while (d <= to) { carlaTheoryMap[d] = { from, to, label }; d = addDays(d, 1); } });
+CARLA_PRAXIS.forEach(([from, to, label, opt]) => { let d = from; while (d <= to) { carlaPraxisMap[d] = { from, to, label, t: !!(opt && opt.t) }; d = addDays(d, 1); } });
 const blockedOf = {};
 BLOCKED.forEach(([from, to, why]) => { let d = from; while (d <= to) { blockedOf[d] = { from, to, why }; d = addDays(d, 1); } });
 
@@ -262,7 +284,7 @@ const windowOf = {};
 WINDOWS.forEach(w => w.days.forEach(x => { windowOf[x] = w; }));
 
 // --- Anzeige-Optionen (pro Geraet gemerkt) ---
-const prefs = { trips: true, de: true };
+const prefs = { trips: true, de: true, carla: true };
 try { Object.assign(prefs, JSON.parse(localStorage.getItem('kalender_prefs') || '{}')); } catch (e) {}
 function savePrefs() { try { localStorage.setItem('kalender_prefs', JSON.stringify(prefs)); } catch (e) {} }
 
@@ -364,6 +386,15 @@ function renderCell(s, today) {
     (familyMap[s] || []).forEach(e => { emojis.unshift(e.emoji); labels.unshift(['f', e.label]); });
     if (prefs.de) (deMap[s] || []).forEach(e => { emojis.push(e.emoji); labels.push(['d', e.label]); });
 
+    let carlaHtml = '';
+    const cp = prefs.carla ? carlaPraxisMap[s] : null, ct = prefs.carla ? carlaTheoryMap[s] : null;
+    if (cp) {
+        cls.push('carla');
+        const showName = s === cp.from || dow(s) === 1 || toDate(s).getUTCDate() === 1;
+        carlaHtml = `<span class="carla-band">${showName ? '🎓 Carla Praxis' : ''}</span>`;
+    }
+    if (ct && s === ct.from) labels.push(['c', '🎓 Carla: ' + ct.label + ' (Theorie) bis ' + fmt(ct.to)]);
+
     const trip = prefs.trips ? tripOn(s) : null;
     let tripHtml = '';
     if (trip) {
@@ -382,7 +413,7 @@ function renderCell(s, today) {
 
     return `<div class="${cls.join(' ')}" data-date="${s}" tabindex="0">
         <div class="cell-top"><span class="num">${toDate(s).getUTCDate()}</span><span class="emo">${uniq.join('')}</span></div>
-        ${tripHtml}${runBadge}
+        ${tripHtml}${carlaHtml}${runBadge}
         <div class="lbls">${labels.filter((l, i) => labels.findIndex(x => x[1] === l[1]) === i).slice(0, 2).map(([k, t]) => `<span class="lbl lbl-${k}">${esc(t)}</span>`).join('')}</div>
     </div>`;
 }
@@ -420,6 +451,8 @@ function openSheet(s) {
     h += row(wf ? '✅' : '🏭', wf ? 'Werk frei' : 'Werk: Arbeitstag', we && !werkTxt ? 'Wochenende' : werkTxt, wf ? 'ok-w' : '');
     (schoolInfoMap[s] || []).forEach(e => { h += row(e.emoji, 'Schule – Hinweis', e.label); });
     (familyMap[s] || []).forEach(e => { h += row(e.emoji, 'Familien-Termin', e.label); });
+    if (carlaPraxisMap[s]) { const c = carlaPraxisMap[s]; h += row('🎓', 'Carla: ' + c.label + ' (' + fmt(c.from) + ' – ' + fmt(c.to) + ')', 'Beim Betrieb – hier kann sie theoretisch Urlaub nehmen', 'ok-c'); }
+    if (carlaTheoryMap[s]) { const c = carlaTheoryMap[s]; h += row('📚', 'Carla: ' + c.label + ', Theorie (' + fmt(c.from) + ' – ' + fmt(c.to) + ')', 'Vorlesungen an der DHBW – kein Urlaub möglich'); }
     if (blockedOf[s]) h += row('⛔', 'Fenster belegt (' + fmt(blockedOf[s].from) + ' – ' + fmt(blockedOf[s].to) + ')', blockedOf[s].why);
     (deMap[s] || []).forEach(e => { h += row(e.emoji, 'Deutschland', e.label); });
 
@@ -449,8 +482,8 @@ document.addEventListener('keydown', e => {
 });
 
 // --- Filter ---
-['trips', 'de'].forEach(k => {
-    const el = document.getElementById(k === 'trips' ? 'tgTrips' : 'tgDe');
+['trips', 'de', 'carla'].forEach(k => {
+    const el = document.getElementById({ trips: 'tgTrips', de: 'tgDe', carla: 'tgCarla' }[k]);
     el.checked = prefs[k];
     el.addEventListener('change', () => { prefs[k] = el.checked; savePrefs(); renderMonths(); });
 });
