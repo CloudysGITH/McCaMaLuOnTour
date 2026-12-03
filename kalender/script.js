@@ -55,7 +55,7 @@
 // =====================================================================
 const RANGE_START = '2026-11-01';
 const RANGE_END = '2027-12-31';
-const SCHOOL_KNOWN_UNTIL = '2027-08-15';   // danach: Schulkalender 2027/28 noch offen
+const SCHOOL_KNOWN_UNTIL = '2028-06-30';   // danach: Schulkalender 2028/29 noch offen
 
 // Schule frei (NIST, nur SEC)
 const SCHOOL = [
@@ -71,13 +71,15 @@ const SCHOOL = [
     ['2027-05-20', null, 'Visakha Bucha', '🪷'],
     ['2027-05-21', null, 'Professional Learning Day', '🧑‍🏫'],
     ['2027-06-03', null, "Queen's Birthday", '👑'],
-    ['2027-06-19', SCHOOL_KNOWN_UNTIL, 'Sommerferien', '☀️'],
-    // Schuljahr 2027/28 noch nicht veroeffentlicht: offizielle Thai-Feiertage als vorlaeufig
-    ['2027-10-13', null, 'King Bhumibol Memorial Day (offizieller Feiertag)', '🕯️', { t: 1 }],
-    ['2027-10-25', null, 'Chulalongkorn Day, Ersatztag (offizieller Feiertag)', '🏛️', { t: 1 }],
-    ['2027-12-06', null, "Father's Day, Ersatztag (offizieller Feiertag)", '💛', { t: 1 }],
-    ['2027-12-10', null, 'Constitution Day (offizieller Feiertag)', '📜', { t: 1 }],
-    ['2027-12-31', null, 'Silvester (offizieller Feiertag)', '🎆', { t: 1 }]
+    ['2027-06-19', '2027-08-16', 'Sommerferien', '☀️'],
+    // Schuljahr 2027/28 (NIST School Calendar 2027-2028, nur SEC)
+    ['2027-09-17', null, 'Professional Learning Day', '🧑‍🏫'],
+    ['2027-10-08', null, 'SEC Three-way Conferences – 2. Termin = frei', '🧳'],
+    ['2027-10-11', '2027-10-15', 'Oktober-Ferien (13.10. Nawamindra Maharaj Day)', '🍂'],
+    ['2027-10-25', null, 'HM King Rama V Memorial Day (Ersatztag)', '🏛️'],
+    ['2027-11-26', null, 'Professional Learning Day', '🧑‍🏫'],
+    ['2027-12-06', null, "King Rama IX's Birthday (Ersatztag)", '💛'],
+    ['2027-12-18', '2028-01-09', 'Winterferien', '❄️']
 ];
 
 // Schul-Hinweise (Schule hat trotzdem)
@@ -86,7 +88,11 @@ const SCHOOL_INFO = [
     ['2027-01-11', null, 'Schule geht wieder los', '🎒'],
     ['2027-03-30', null, 'SEC Three-way Conferences – Lehrergespräche (1. Termin)', '🗣️'],
     ['2027-06-18', null, 'Letzter Schultag – SEC 11:30 Schluss', '🎒'],
-    ['2027-08-16', null, 'Schuljahr 2027/28 – Kalender noch nicht veröffentlicht', '❓']
+    ['2027-08-17', null, 'Open House – Welcome Back Day (alle Schüler & Eltern)', '👋'],
+    ['2027-08-18', null, 'Erster Schultag', '🎒'],
+    ['2027-10-05', null, 'SEC Three-way Conferences – Lehrergespräche (1. Termin)', '🗣️'],
+    ['2027-12-17', null, 'Letzter Schultag Semester 1 – SEC 11:30 Schluss', '🎒'],
+    ['2028-01-10', null, 'Schule geht wieder los', '🎒']
 ];
 
 // Werk frei (MBMTh)
@@ -447,7 +453,7 @@ function openSheet(s) {
     const werkTxt = (werkMap[s] || []).map(e => e.emoji + ' ' + e.label).join(' · ');
     const unknown = s > SCHOOL_KNOWN_UNTIL && !schoolMap[s] && !we;
 
-    h += row(sf ? '✅' : (unknown ? '❓' : '📚'), sf ? 'Schule frei' : (unknown ? 'Schule: Kalender 2027/28 noch offen' : 'Schule'), we && !schoolTxt ? 'Wochenende' : schoolTxt, sf ? 'ok-s' : '');
+    h += row(sf ? '✅' : (unknown ? '❓' : '📚'), sf ? 'Schule frei' : (unknown ? 'Schule: Kalender noch offen' : 'Schule'), we && !schoolTxt ? 'Wochenende' : schoolTxt, sf ? 'ok-s' : '');
     h += row(wf ? '✅' : '🏭', wf ? 'Werk frei' : 'Werk: Arbeitstag', we && !werkTxt ? 'Wochenende' : werkTxt, wf ? 'ok-w' : '');
     (schoolInfoMap[s] || []).forEach(e => { h += row(e.emoji, 'Schule – Hinweis', e.label); });
     (familyMap[s] || []).forEach(e => { h += row(e.emoji, 'Familien-Termin', e.label); });
